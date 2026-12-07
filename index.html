@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>17時退勤！おつかれさまガチャ</title>
+  <style>
+    :root {
+      --bg-color: #fff8f0;
+      --card-bg: #ffffff;
+      --primary: #ff7e67;
+      --primary-hover: #ff6347;
+      --accent: #ffb800;
+      --text: #333333;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Hiragino Maru Gothic ProN", "Yu Gothic", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    .container {
+      background: var(--card-bg);
+      padding: 2.5rem 2rem;
+      border-radius: 24px;
+      box-shadow: 0 10px 30px rgba(255, 126, 103, 0.15);
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      position: relative;
+      z-index: 10;
+    }
+
+    .header-badge {
+      display: inline-block;
+      background: #ffe8e2;
+      color: var(--primary);
+      font-weight: bold;
+      padding: 0.4rem 1rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    h1 {
+      font-size: 1.8rem;
+      margin: 0 0 1.5rem;
+      letter-spacing: 0.05em;
+    }
+
+    .btn {
+      background: var(--primary);
+      color: white;
+      border: none;
+      padding: 1rem 2rem;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #d95b43;
+      transition: all 0.1s ease;
+      width: 100%;
+    }
+
+    .btn:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 2px 0 #d95b43;
+    }
+
+    .result-box {
+      margin-top: 2rem;
+      padding: 1.5rem;
+      border-radius: 16px;
+      background: #fafafa;
+      border: 2px dashed #ddd;
+      display: none;
+      animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .result-box.show {
+      display: block;
+    }
+
+    .result-box.hanamaru {
+      background: #fffdf0;
+      border: 2px solid var(--accent);
+    }
+
+    .sub-msg {
+      font-size: 0.95rem;
+      color: #666;
+      margin-bottom: 0.5rem;
+    }
+
+    .rank {
+      font-size: 2.5rem;
+      font-weight: bold;
+      margin: 0.5rem 0;
+      color: var(--primary);
+    }
+
+    .hanamaru .rank {
+      color: #ff9900;
+    }
+
+    .message {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin: 0.5rem 0 0;
+    }
+
+    .stars {
+      margin-top: 1rem;
+      color: var(--accent);
+      letter-spacing: 0.2em;
+      font-size: 1.2rem;
+    }
+
+    @keyframes popIn {
+      0% { opacity: 0; transform: scale(0.8); }
+      100% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="header-badge">⏰ 17時退勤！</div>
+    <h1>たいきーーーーーん</h1>
+    <button class="btn" id="taikinBtn">ボタンを押して退勤！</button>
+
+    <div class="result-box" id="resultBox">
+      <div class="sub-msg">本日も大変よくできました！</div>
+      <div class="rank" id="rankText"></div>
+      <div class="message" id="messageText"></div>
+      <div class="stars">★★★★★★★★★★</div>
+    </div>
+  </div>
+
+  <!-- 紙吹雪ライブラリ -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+  <script>
+    // 元コードの確率バランス（退勤3：花丸1）を再現しつつバリエーションを追加
+    const fortunes = [
+      { rank: "退勤", message: "大変よくできました", isSpecial: false },
+      { rank: "退勤", message: "大変よくできました", isSpecial: false },
+      { rank: "退勤", message: "今日もおつかれさま！", isSpecial: false },
+      { rank: "💮 花丸", message: "えらすぎ〜！", isSpecial: true }
+    ];
+
+    const btn = document.getElementById("taikinBtn");
+    const resultBox = document.getElementById("resultBox");
+    const rankText = document.getElementById("rankText");
+    const messageText = document.getElementById("messageText");
+
+    function doTaikin() {
+      const result = fortunes[Math.floor(Math.random() * fortunes.length)];
+
+      // アニメーションリセット
+      resultBox.classList.remove("show", "hanamaru");
+      void resultBox.offsetWidth; // リフロー強制
+
+      rankText.textContent = result.rank;
+      messageText.textContent = result.message;
+
+      if (result.isSpecial) {
+        resultBox.classList.add("hanamaru");
+        // 花丸のときは豪華に紙吹雪
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      } else {
+        // 通常の退勤でも少しだけお祝い
+        confetti({ particleCount: 30, spread: 50, origin: { y: 0.6 } });
+      }
+
+      resultBox.classList.add("show");
+      btn.textContent = "もう一度退勤する！";
+    }
+
+    btn.addEventListener("click", doTaikin);
+
+    // 元コードの「Enterを押して退勤！」にも対応
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        doTaikin();
+      }
+    });
+  </script>
+</body>
+</html>
